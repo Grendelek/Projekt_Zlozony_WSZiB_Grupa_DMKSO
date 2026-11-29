@@ -72,3 +72,9 @@ Hasła są zapisywane w bazie jako skróty bcrypt. Nie używaj tych danych w pro
 ## Test jakości
 
 W `dormtech/`: `npm.cmd run lint`, `npm.cmd run build`, `npm.cmd audit` (wymaga sieci). Sam build nie dowodzi poprawności migracji.
+
+
+## CI
+
+CI jest uruchamiany przy pull'u na Sandbox_branch oraz main
+
