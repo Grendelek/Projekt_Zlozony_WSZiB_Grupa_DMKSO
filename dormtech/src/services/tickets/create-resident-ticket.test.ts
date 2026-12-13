@@ -73,11 +73,12 @@ describe("createResidentTicket", () => {
       locationId: "loc1",
     };
 
-    mockedTransaction.mockImplementationOnce(async (fn) =>
-      fn({
-        ticket: { create: vi.fn().mockResolvedValue(created) },
-        ticketStatusHistory: { create: vi.fn().mockResolvedValue({}) },
-      } as never),
+    mockedTransaction.mockImplementationOnce(
+      async (fn: (tx: never) => Promise<typeof created>) =>
+        fn({
+          ticket: { create: vi.fn().mockResolvedValue(created) },
+          ticketStatusHistory: { create: vi.fn().mockResolvedValue({}) },
+        } as never),
     );
 
     const result = await createResidentTicket("u1", {
