@@ -4,6 +4,7 @@ import { TicketCategory, TicketStatus } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { LogoutButton } from "@/components/logout-button";
+import { CATEGORY_LABELS, STATUS_LABELS } from "@/lib/ticket-labels";
 
 type ResidentTicketItem = {
   id: string;
@@ -17,37 +18,6 @@ type ResidentTicketItem = {
     floor: number;
     roomOrArea: string;
   };
-};
-
-const STATUS_LABELS: Record<
-  TicketStatus,
-  { label: string; badgeClass: string }
-> = {
-  NEW: {
-    label: "Nowe",
-    badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
-  },
-  IN_PROGRESS: {
-    label: "W trakcie",
-    badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
-  },
-  RESOLVED: {
-    label: "Rozwiązane",
-    badgeClass: "bg-green-100 text-green-800 border-green-200",
-  },
-  REJECTED: {
-    label: "Odrzucone",
-    badgeClass: "bg-red-100 text-red-800 border-red-200",
-  },
-};
-
-const CATEGORY_LABELS: Record<TicketCategory, string> = {
-  PLUMBING: "Hydraulika",
-  ELECTRICAL: "Elektryka",
-  INTERNET: "Internet / Sieć",
-  FURNITURE: "Meble / Wyposażenie",
-  CLEANING: "Czystość / Porządek",
-  OTHER: "Inne",
 };
 
 export default async function TicketsPage() {
@@ -125,7 +95,12 @@ export default async function TicketsPage() {
                         {CATEGORY_LABELS[ticket.category]}
                       </span>
                       <h2 className="mt-0.5 text-lg font-semibold text-gray-900">
-                        {ticket.title}
+                        <Link
+                          href={`/tickets/${ticket.id}`}
+                          className="hover:text-blue-700 hover:underline"
+                        >
+                          {ticket.title}
+                        </Link>
                       </h2>
                     </div>
 
