@@ -17,8 +17,8 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL(target, req.url));
   }
 
-  // 2. Niezalogowany użytkownik próbujący wejść na /tickets* lub /admin* -> /login
-  if (!session && (isTicketsRoute || isAdminRoute)) {
+  // 2. Niezalogowany użytkownik próbujący wejść na /tickets*, /admin* lub /dashboard -> /login
+  if (!session && (isTicketsRoute || isAdminRoute || isDashboardRoute)) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
