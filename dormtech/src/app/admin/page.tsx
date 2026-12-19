@@ -4,6 +4,7 @@ import { Role, TicketCategory, TicketPriority, TicketStatus } from "@prisma/clie
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { LogoutButton } from "@/components/logout-button";
+import { AdminTicketActions } from "./admin-ticket-actions";
 
 type AdminTicketItem = {
   id: string;
@@ -126,6 +127,11 @@ export default async function AdminPage() {
                         Przypisany: {ticket.assignee ? `${ticket.assignee.firstName} ${ticket.assignee.lastName} · ${ticket.assignee.email}` : "Nie przypisano"}
                       </p>
                       <p className="mt-1 text-xs text-gray-600">ID zgłoszenia: {ticket.id}</p>
+                      <AdminTicketActions
+                        id={ticket.id}
+                        status={ticket.status}
+                        priority={ticket.priority}
+                      />
                     </div>
                   </details>
                 </li>
