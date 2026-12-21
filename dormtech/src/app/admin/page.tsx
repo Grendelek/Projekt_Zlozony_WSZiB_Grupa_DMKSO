@@ -4,6 +4,8 @@ import { Role, TicketCategory, TicketPriority, TicketStatus } from "@prisma/clie
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { LogoutButton } from "@/components/logout-button";
+import { TicketFilters } from "@/components/ticket-filters";
+import { parseTicketFilters } from "@/lib/ticket-filters";
 import { AdminTicketActions } from "./admin-ticket-actions";
 
 type AdminTicketItem = {
@@ -42,7 +44,11 @@ const CATEGORY_LABELS: Record<TicketCategory, string> = {
   OTHER: "Inne",
 };
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; category?: string }>;
+}) {
   const session = await auth();
   if (!session?.user) {
     redirect("/login");
@@ -60,7 +66,14 @@ export default async function AdminPage() {
       </main>
     );
   }
+  const params = await searchParams;
+  const filters = parseTicketFilters(params);
+  const hasFilters = Boolean(filters.status || filters.category);
   const tickets: AdminTicketItem[] = await prisma.ticket.findMany({
+    where: {
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.category ? { category: filters.category } : {}),
+    },
     orderBy: { createdAt: "desc" },
     include: {
       reporter: { select: { firstName: true, lastName: true, email: true, roomNumber: true } },
@@ -79,10 +92,17 @@ export default async function AdminPage() {
         </div>
         <LogoutButton />
       </div>
+      <TicketFilters
+        action="/admin"
+        status={filters.status ?? ""}
+        category={filters.category ?? ""}
+      />
       <section className="mt-6">
         {tickets.length === 0 ? (
           <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
-            <p className="text-base font-medium text-gray-800">Nie ma jeszcze żadnych zgłoszeń.</p>
+            <p className="text-base font-medium text-gray-800">
+              {hasFilters ? "Brak zgłoszeń dla wybranych filtrów." : "Nie ma jeszcze żadnych zgłoszeń."}
+            </p>
           </div>
         ) : (
           <ul className="space-y-4">

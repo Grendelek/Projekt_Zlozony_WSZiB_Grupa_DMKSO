@@ -36,6 +36,7 @@ describe("proxy", () => {
       "/tickets/:path*",
       "/admin/:path*",
       "/login",
+      "/register",
       "/dashboard",
     ]);
   });
@@ -47,6 +48,7 @@ describe("proxy", () => {
     { pathname: "/admin", expected: "/login" },
     { pathname: "/dashboard", expected: "/login" },
     { pathname: "/login", expected: null },
+    { pathname: "/register", expected: null },
   ])(
     "niezalogowany $pathname -> $expected",
     async ({ pathname, expected }) => {
@@ -63,6 +65,7 @@ describe("proxy", () => {
     { pathname: "/admin", expected: "/tickets" },
     { pathname: "/dashboard", expected: "/tickets" },
     { pathname: "/login", expected: "/tickets" },
+    { pathname: "/register", expected: "/tickets" },
   ])("mieszkaniec $pathname -> $expected", async ({ pathname, expected }) => {
     mockSession("RESIDENT");
 
@@ -76,6 +79,7 @@ describe("proxy", () => {
     { pathname: "/tickets/ticket-1", expected: "/admin" },
     { pathname: "/dashboard", expected: "/admin" },
     { pathname: "/login", expected: "/admin" },
+    { pathname: "/register", expected: "/admin" },
   ])("admin $pathname -> $expected", async ({ pathname, expected }) => {
     mockSession("ADMIN");
 

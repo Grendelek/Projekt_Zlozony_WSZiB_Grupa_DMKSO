@@ -9,10 +9,11 @@ export async function proxy(req: NextRequest) {
   const isTicketsRoute = pathname.startsWith("/tickets");
   const isAdminRoute = pathname.startsWith("/admin");
   const isLoginRoute = pathname === "/login";
+  const isRegisterRoute = pathname === "/register";
   const isDashboardRoute = pathname === "/dashboard";
 
-  // 1. Zalogowany użytkownik wchodzący na /login lub /dashboard -> przekierowanie po roli
-  if (session && (isLoginRoute || isDashboardRoute)) {
+  // 1. Zalogowany użytkownik wchodzący na /login, /register lub /dashboard -> przekierowanie po roli
+  if (session && (isLoginRoute || isRegisterRoute || isDashboardRoute)) {
     const target = role === "ADMIN" ? "/admin" : "/tickets";
     return NextResponse.redirect(new URL(target, req.url));
   }
@@ -36,5 +37,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/tickets/:path*", "/admin/:path*", "/login", "/dashboard"],
+  matcher: ["/tickets/:path*", "/admin/:path*", "/login", "/register", "/dashboard"],
 };

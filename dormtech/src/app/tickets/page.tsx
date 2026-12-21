@@ -4,6 +4,8 @@ import { TicketCategory, TicketStatus } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { LogoutButton } from "@/components/logout-button";
+import { TicketFilters } from "@/components/ticket-filters";
+import { parseTicketFilters } from "@/lib/ticket-filters";
 import { CATEGORY_LABELS, STATUS_LABELS } from "@/lib/ticket-labels";
 
 type ResidentTicketItem = {
@@ -20,15 +22,27 @@ type ResidentTicketItem = {
   };
 };
 
-export default async function TicketsPage() {
+export default async function TicketsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; category?: string }>;
+}) {
   const session = await auth();
 
   if (!session?.user) {
     redirect("/login");
   }
 
+  const params = await searchParams;
+  const filters = parseTicketFilters(params);
+  const hasFilters = Boolean(filters.status || filters.category);
+
   const tickets: ResidentTicketItem[] = await prisma.ticket.findMany({
-    where: { reporterId: session.user.id },
+    where: {
+      reporterId: session.user.id,
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.category ? { category: filters.category } : {}),
+    },
     orderBy: { createdAt: "desc" },
     include: {
       location: {
@@ -62,23 +76,35 @@ export default async function TicketsPage() {
         </div>
       </div>
 
+      <TicketFilters
+        action="/tickets"
+        status={filters.status ?? ""}
+        category={filters.category ?? ""}
+      />
+
       {/* Lista zgłoszeń */}
       <section className="mt-6">
         {tickets.length === 0 ? (
           <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
             <p className="text-base font-medium text-gray-800">
-              Nie masz jeszcze żadnych zgłoszeń.
+              {hasFilters
+                ? "Brak zgłoszeń dla wybranych filtrów."
+                : "Nie masz jeszcze żadnych zgłoszeń."}
             </p>
-            <p className="mt-1 text-sm text-gray-600">
-              Kliknij przycisk poniżej, aby zgłosić pierwszą usterkę w
-              akademiku.
-            </p>
-            <Link
-              href="/tickets/new"
-              className="mt-4 inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
-            >
-              + Dodaj zgłoszenie
-            </Link>
+            {hasFilters ? null : (
+              <>
+                <p className="mt-1 text-sm text-gray-600">
+                  Kliknij przycisk poniżej, aby zgłosić pierwszą usterkę w
+                  akademiku.
+                </p>
+                <Link
+                  href="/tickets/new"
+                  className="mt-4 inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+                >
+                  + Dodaj zgłoszenie
+                </Link>
+              </>
+            )}
           </div>
         ) : (
           <ul className="space-y-4">
