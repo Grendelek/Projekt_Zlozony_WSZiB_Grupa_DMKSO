@@ -19,8 +19,8 @@ type Props = {
 };
 
 const inputClass =
-  "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:opacity-50";
-const labelClass = "block text-sm font-medium text-gray-800";
+  "mt-1 block w-full rounded-md border border-zinc-600 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:opacity-50";
+const labelClass = "block text-sm font-medium text-zinc-200";
 const primaryButton =
   "rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors cursor-pointer";
 
@@ -77,7 +77,7 @@ export function AdminTicketActions({ id, status, priority }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 border-t border-gray-200 pt-4">
-      <p className="font-medium text-gray-900">Zmień status i priorytet</p>
+      <p className="font-medium text-zinc-100">Zmień status i priorytet</p>
 
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <div>

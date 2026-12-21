@@ -13,9 +13,9 @@ type Props = {
 type Mode = "view" | "edit" | "confirmDelete";
 
 const inputClass =
-  "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600";
+  "mt-1 block w-full rounded-md border border-zinc-600 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600";
 const secondaryButton =
-  "rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors cursor-pointer";
+  "rounded-md border border-zinc-600 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-100 hover:bg-zinc-800 disabled:opacity-50 transition-colors cursor-pointer";
 const primaryButton =
   "rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors cursor-pointer";
 const dangerButton =
@@ -153,8 +153,8 @@ export function TicketActions({ id, title, description, editable }: Props) {
 
   return (
     <div className="mt-2">
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700">{description}</p>
+      <h2 className="text-lg font-semibold text-zinc-100">{title}</h2>
+      <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-300">{description}</p>
       {alert}
 
       {!editable && (

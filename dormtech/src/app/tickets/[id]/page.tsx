@@ -44,7 +44,7 @@ export default async function TicketPage({ params }: Props) {
 
   return (
     <main className="mx-auto w-full max-w-3xl p-6 sm:p-8">
-      <div className="flex items-center justify-between border-b border-gray-200 pb-4">
+      <div className="flex items-center justify-between border-b border-zinc-700 pb-4">
         <div>
           <Link
             href="/tickets"
@@ -57,9 +57,9 @@ export default async function TicketPage({ params }: Props) {
         <LogoutButton />
       </div>
 
-      <section className="mt-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <section className="mt-6 rounded-lg border border-zinc-700 bg-zinc-900 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">
             {CATEGORY_LABELS[ticket.category]}
           </span>
           <span
@@ -76,10 +76,10 @@ export default async function TicketPage({ params }: Props) {
           editable={ticket.status === "NEW"}
         />
 
-        <div className="mt-5 flex flex-wrap justify-between gap-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
+        <div className="mt-5 flex flex-wrap justify-between gap-2 border-t border-zinc-700 pt-3 text-xs text-zinc-400">
           <span>
             Lokalizacja:{" "}
-            <strong className="font-medium text-gray-700">
+            <strong className="font-medium text-zinc-200">
               {ticket.location.building}, p. {ticket.location.floor} –{" "}
               {ticket.location.roomOrArea}
             </strong>
@@ -89,14 +89,14 @@ export default async function TicketPage({ params }: Props) {
       </section>
 
       {ticket.history.length > 0 && (
-        <section className="mt-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-sm font-semibold text-gray-900">
+        <section className="mt-6 rounded-lg border border-zinc-700 bg-zinc-900 p-6 shadow-sm">
+          <h2 className="text-sm font-semibold text-zinc-100">
             Historia statusów
           </h2>
-          <ul className="mt-3 space-y-2 text-sm text-gray-700">
+          <ul className="mt-3 space-y-2 text-sm text-zinc-300">
             {ticket.history.map((entry) => (
               <li key={entry.id}>
-                <span className="text-gray-500">
+                <span className="text-zinc-500">
                   {formatDate(entry.changedAt)}
                 </span>{" "}
                 {STATUS_LABELS[entry.newStatus].label}

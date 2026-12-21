@@ -56,8 +56,8 @@ export default async function AdminPage({
   if (session.user.role !== Role.ADMIN) {
     return (
       <main className="mx-auto max-w-4xl p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-gray-900">Brak uprawnień</h1>
-        <p className="mt-2 text-sm text-gray-600">
+        <h1 className="text-2xl font-bold text-zinc-100">Brak uprawnień</h1>
+        <p className="mt-2 text-sm text-zinc-400">
           Ten widok jest tylko dla administratora. Zalogowano jako: <strong>{session.user.email}</strong>
         </p>
         <a href="/dashboard" className="mt-4 inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
@@ -83,10 +83,10 @@ export default async function AdminPage({
   });
   return (
     <main className="mx-auto max-w-4xl p-6 sm:p-8">
-      <div className="flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-zinc-700 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Kolejka zgłoszeń</h1>
-          <p className="mt-1 text-sm text-gray-600">
+          <h1 className="text-2xl font-bold text-zinc-100">Kolejka zgłoszeń</h1>
+          <p className="mt-1 text-sm text-zinc-400">
             Zalogowano jako: <strong>{session.user.email}</strong> ({session.user.role}) · Zgłoszeń: {tickets.length}
           </p>
         </div>
@@ -99,8 +99,8 @@ export default async function AdminPage({
       />
       <section className="mt-6">
         {tickets.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
-            <p className="text-base font-medium text-gray-800">
+          <div className="rounded-lg border border-dashed border-zinc-700 bg-zinc-900 p-10 text-center">
+            <p className="text-base font-medium text-zinc-100">
               {hasFilters ? "Brak zgłoszeń dla wybranych filtrów." : "Nie ma jeszcze żadnych zgłoszeń."}
             </p>
           </div>
@@ -110,14 +110,14 @@ export default async function AdminPage({
               const statusInfo = STATUS_LABELS[ticket.status];
               const priorityInfo = PRIORITY_LABELS[ticket.priority];
               return (
-                <li key={ticket.id} className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+                <li key={ticket.id} className="rounded-lg border border-zinc-700 bg-zinc-900 p-5 shadow-sm">
                   <details>
                     <summary className="cursor-pointer list-none">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <span className="text-xs font-medium uppercase tracking-wide text-gray-500">{CATEGORY_LABELS[ticket.category]}</span>
-                          <h2 className="mt-0.5 text-lg font-semibold text-gray-900">{ticket.title}</h2>
-                          <p className="mt-1 text-sm text-gray-600">
+                          <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">{CATEGORY_LABELS[ticket.category]}</span>
+                          <h2 className="mt-0.5 text-lg font-semibold text-zinc-100">{ticket.title}</h2>
+                          <p className="mt-1 text-sm text-zinc-400">
                             Zgłosił: {ticket.reporter.firstName} {ticket.reporter.lastName} · Pokój {ticket.reporter.roomNumber ?? "—"} · {ticket.reporter.email}
                           </p>
                         </div>
@@ -126,10 +126,10 @@ export default async function AdminPage({
                           <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${priorityInfo.badgeClass}`}>{priorityInfo.label}</span>
                         </div>
                       </div>
-                      <p className="mt-2 text-sm text-gray-700 line-clamp-2">{ticket.description}</p>
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
+                      <p className="mt-2 text-sm text-zinc-300 line-clamp-2">{ticket.description}</p>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-700 pt-3 text-xs text-zinc-400">
                         <span>
-                          Lokalizacja: <strong className="font-medium text-gray-700">Budynek {ticket.location.building}, p. {ticket.location.floor} – {ticket.location.roomOrArea}</strong>
+                          Lokalizacja: <strong className="font-medium text-zinc-200">Budynek {ticket.location.building}, p. {ticket.location.floor} – {ticket.location.roomOrArea}</strong>
                         </span>
                         <span>
                           Utworzono: {new Date(ticket.createdAt).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
@@ -137,16 +137,16 @@ export default async function AdminPage({
                       </div>
                       <p className="mt-2 text-xs font-medium text-blue-600">Kliknij, żeby zobaczyć szczegóły</p>
                     </summary>
-                    <div className="mt-4 rounded-md bg-gray-50 p-4 text-sm text-gray-700">
-                      <p className="font-medium text-gray-900">Szczegóły zgłoszenia</p>
+                    <div className="mt-4 rounded-md bg-zinc-950 p-4 text-sm text-zinc-300">
+                      <p className="font-medium text-zinc-100">Szczegóły zgłoszenia</p>
                       <p className="mt-2 whitespace-pre-wrap">{ticket.description}</p>
-                      <p className="mt-3 text-xs text-gray-600">
+                      <p className="mt-3 text-xs text-zinc-400">
                         Zgłaszający: {ticket.reporter.firstName} {ticket.reporter.lastName} · {ticket.reporter.email} · Pokój {ticket.reporter.roomNumber ?? "—"}
                       </p>
-                      <p className="mt-1 text-xs text-gray-600">
+                      <p className="mt-1 text-xs text-zinc-400">
                         Przypisany: {ticket.assignee ? `${ticket.assignee.firstName} ${ticket.assignee.lastName} · ${ticket.assignee.email}` : "Nie przypisano"}
                       </p>
-                      <p className="mt-1 text-xs text-gray-600">ID zgłoszenia: {ticket.id}</p>
+                      <p className="mt-1 text-xs text-zinc-400">ID zgłoszenia: {ticket.id}</p>
                       <AdminTicketActions
                         id={ticket.id}
                         status={ticket.status}
