@@ -5,8 +5,10 @@ import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
+  // ... reszta pliku bez zmian
   providers: [
     Credentials({
       name: "Konto DormTech",
@@ -15,10 +17,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "Hasło", type: "password" },
       },
       async authorize(credentials) {
-        const email = typeof credentials?.email === "string"
-          ? credentials.email.trim().toLowerCase() : "";
-        const password = typeof credentials?.password === "string"
-          ? credentials.password : "";
+        const email =
+          typeof credentials?.email === "string"
+            ? credentials.email.trim().toLowerCase()
+            : "";
+        const password =
+          typeof credentials?.password === "string" ? credentials.password : "";
 
         if (!email || !password) return null;
 
@@ -43,19 +47,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return token;
     },
     async session({ session, token }) {
-  if (session.user) {
-    if (
-      typeof token.id !== "string" ||
-      (token.role !== Role.ADMIN && token.role !== Role.RESIDENT)
-    ) {
-      throw new Error("Nieprawidłowe dane sesji.");
-    }
+      if (session.user) {
+        if (
+          typeof token.id !== "string" ||
+          (token.role !== Role.ADMIN && token.role !== Role.RESIDENT)
+        ) {
+          throw new Error("Nieprawidłowe dane sesji.");
+        }
 
-    session.user.id = token.id;
-    session.user.role = token.role;
-  }
+        session.user.id = token.id;
+        session.user.role = token.role;
+      }
 
-  return session;
-},
+      return session;
+    },
   },
 });
