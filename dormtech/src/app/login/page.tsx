@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { LoginForm } from "./login-form";
+import Link from "next/link";
 
 export default async function LoginPage() {
   const session = await auth();
@@ -11,6 +12,12 @@ export default async function LoginPage() {
       <h1 className="mb-2 text-3xl font-bold">DormTech</h1>
       <p className="mb-6">Zaloguj się do panelu zgłoszeń usterek.</p>
       <LoginForm />
+      <p className="mt-4 text-sm">
+        Nie masz konta?{" "}
+        <Link href="/register" className="underline">
+          Załóż konto mieszkańca
+        </Link>
+      </p>
     </main>
   );
 }

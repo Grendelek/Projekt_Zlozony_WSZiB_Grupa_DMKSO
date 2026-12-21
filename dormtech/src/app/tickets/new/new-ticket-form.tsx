@@ -125,7 +125,7 @@ export function NewTicketForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-6 space-y-5 rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
+      className="mt-6 space-y-5 rounded-lg border border-zinc-700 bg-zinc-900 p-6 shadow-sm"
     >
       {serverError && (
         <div
@@ -140,7 +140,7 @@ export function NewTicketForm() {
       <div>
         <label
           htmlFor="title"
-          className="block text-sm font-medium text-gray-800"
+          className="block text-sm font-medium text-zinc-200"
         >
           Tytuł zgłoszenia <span className="text-red-600">*</span>
         </label>
@@ -154,7 +154,7 @@ export function NewTicketForm() {
               setErrors((prev) => ({ ...prev, title: undefined }));
           }}
           placeholder="np. Cieknący kran w łazience"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         />
         {errors.title && (
           <p className="mt-1 text-xs font-medium text-red-600">
@@ -167,7 +167,7 @@ export function NewTicketForm() {
       <div>
         <label
           htmlFor="category"
-          className="block text-sm font-medium text-gray-800"
+          className="block text-sm font-medium text-zinc-200"
         >
           Kategoria <span className="text-red-600">*</span>
         </label>
@@ -179,7 +179,7 @@ export function NewTicketForm() {
             if (errors.category)
               setErrors((prev) => ({ ...prev, category: undefined }));
           }}
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+          className="mt-1 block w-full rounded-md border border-gray-300 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         >
           <option value="">-- Wybierz kategorię --</option>
           {CATEGORY_OPTIONS.map((opt) => (
@@ -199,7 +199,7 @@ export function NewTicketForm() {
       <div>
         <label
           htmlFor="locationId"
-          className="block text-sm font-medium text-gray-800"
+          className="block text-sm font-medium text-zinc-200"
         >
           Lokalizacja <span className="text-red-600">*</span>
         </label>
@@ -212,7 +212,7 @@ export function NewTicketForm() {
             if (errors.locationId)
               setErrors((prev) => ({ ...prev, locationId: undefined }));
           }}
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:bg-gray-100"
+          className="mt-1 block w-full rounded-md border border-gray-300 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:bg-gray-100"
         >
           <option value="">
             {loadingLocations
@@ -242,7 +242,7 @@ export function NewTicketForm() {
       <div>
         <label
           htmlFor="description"
-          className="block text-sm font-medium text-gray-800"
+          className="block text-sm font-medium text-zinc-200"
         >
           Opis usterki <span className="text-red-600">*</span>
         </label>
@@ -256,7 +256,7 @@ export function NewTicketForm() {
               setErrors((prev) => ({ ...prev, description: undefined }));
           }}
           placeholder="Opisz dokładnie problem, np. od kiedy występuje i czego dotyczy..."
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         />
         {errors.description && (
           <p className="mt-1 text-xs font-medium text-red-600">
@@ -269,7 +269,7 @@ export function NewTicketForm() {
       <div className="flex items-center justify-end gap-3 pt-2">
         <Link
           href="/tickets"
-          className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          className="rounded-md border border-zinc-600 bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-100 hover:bg-zinc-800 transition-colors"
         >
           Anuluj
         </Link>
