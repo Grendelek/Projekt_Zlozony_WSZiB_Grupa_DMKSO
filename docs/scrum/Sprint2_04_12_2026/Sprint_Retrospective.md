@@ -17,9 +17,7 @@
 
 ## Co poprawić
 - Zadania czekały na siebie nawzajem i sprint się przeciągnął.
-- Wydanie V0.2 trafiło na main bez review.
 
 ## Działania na Sprint 3
 - Zaczynamy od zadań, które blokują innych.
-- Każdy PR, także wydanie na main, ma review przed merge'em.
 - Ustalamy długość sprintu na Planningu i się jej trzymamy.
