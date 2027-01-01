@@ -17,12 +17,18 @@ describe("getAdminTicketStatusOptions", () => {
     ]);
   });
 
-  it("nie pozwala wyjść ze statusu RESOLVED", () => {
-    expect(getAdminTicketStatusOptions("RESOLVED")).toEqual(["RESOLVED"]);
+  it("pozwala ponownie otworzyć zgłoszenie ze statusu RESOLVED do IN_PROGRESS", () => {
+    expect(getAdminTicketStatusOptions("RESOLVED")).toEqual([
+      "RESOLVED",
+      "IN_PROGRESS",
+    ]);
   });
 
-  it("nie pozwala wyjść ze statusu REJECTED", () => {
-    expect(getAdminTicketStatusOptions("REJECTED")).toEqual(["REJECTED"]);
+  it("pozwala ponownie otworzyć zgłoszenie ze statusu REJECTED do IN_PROGRESS", () => {
+    expect(getAdminTicketStatusOptions("REJECTED")).toEqual([
+      "REJECTED",
+      "IN_PROGRESS",
+    ]);
   });
 });
 
@@ -31,8 +37,8 @@ describe("buildAdminTicketPatch", () => {
     expect(
       buildAdminTicketPatch(
         { status: "NEW", priority: "MEDIUM" },
-        { status: "IN_PROGRESS", priority: "MEDIUM" },
-      ),
+        { status: "IN_PROGRESS", priority: "MEDIUM" }
+      )
     ).toEqual({ status: "IN_PROGRESS" });
   });
 
@@ -40,8 +46,8 @@ describe("buildAdminTicketPatch", () => {
     expect(
       buildAdminTicketPatch(
         { status: "NEW", priority: "MEDIUM" },
-        { status: "NEW", priority: "URGENT" },
-      ),
+        { status: "NEW", priority: "URGENT" }
+      )
     ).toEqual({ priority: "URGENT" });
   });
 
@@ -49,8 +55,8 @@ describe("buildAdminTicketPatch", () => {
     expect(
       buildAdminTicketPatch(
         { status: "IN_PROGRESS", priority: "LOW" },
-        { status: "RESOLVED", priority: "HIGH" },
-      ),
+        { status: "RESOLVED", priority: "HIGH" }
+      )
     ).toEqual({ status: "RESOLVED", priority: "HIGH" });
   });
 
@@ -58,8 +64,8 @@ describe("buildAdminTicketPatch", () => {
     expect(
       buildAdminTicketPatch(
         { status: "NEW", priority: "MEDIUM" },
-        { status: "NEW", priority: "MEDIUM" },
-      ),
+        { status: "NEW", priority: "MEDIUM" }
+      )
     ).toEqual({});
   });
 });
