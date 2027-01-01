@@ -19,14 +19,14 @@ export type AdminTicketChanges = {
 const allowedTransitions: Record<TicketStatus, readonly TicketStatus[]> = {
   [TicketStatus.NEW]: [TicketStatus.IN_PROGRESS],
   [TicketStatus.IN_PROGRESS]: [TicketStatus.RESOLVED, TicketStatus.REJECTED],
-  [TicketStatus.RESOLVED]: [],
-  [TicketStatus.REJECTED]: [],
+  [TicketStatus.RESOLVED]: [TicketStatus.IN_PROGRESS],
+  [TicketStatus.REJECTED]: [TicketStatus.IN_PROGRESS],
 };
 
 export async function updateAdminTicket(
   ticketId: string,
   adminId: string,
-  changes: AdminTicketChanges,
+  changes: AdminTicketChanges
 ) {
   return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const current = await tx.ticket.findUnique({ where: { id: ticketId } });
@@ -34,10 +34,15 @@ export async function updateAdminTicket(
       throw new TicketUpdateError("Nie znaleziono zgłoszenia", 404);
     }
 
-    const statusChanged = changes.status !== undefined && changes.status !== current.status;
-    const priorityChanged = changes.priority !== undefined && changes.priority !== current.priority;
+    const statusChanged =
+      changes.status !== undefined && changes.status !== current.status;
+    const priorityChanged =
+      changes.priority !== undefined && changes.priority !== current.priority;
 
-    if (statusChanged && !allowedTransitions[current.status].includes(changes.status!)) {
+    if (
+      statusChanged &&
+      !allowedTransitions[current.status].includes(changes.status!)
+    ) {
       throw new TicketUpdateError("Niedozwolona zmiana statusu", 409);
     }
 
@@ -56,17 +61,26 @@ export async function updateAdminTicket(
       data,
     });
     if (result.count !== 1) {
-      throw new TicketUpdateError("Zgłoszenie zostało zmienione. Odśwież dane.", 409);
+      throw new TicketUpdateError(
+        "Zgłoszenie zostało zmienione. Odśwież dane.",
+        409
+      );
     }
 
     // Zapis zmiany statusu i historii należy do tej samej transakcji.
     // Zmiana samego priorytetu nie tworzy wpisu historii STATUSU.
     if (statusChanged) {
+      const isReopen =
+        (current.status === TicketStatus.RESOLVED ||
+          current.status === TicketStatus.REJECTED) &&
+        changes.status === TicketStatus.IN_PROGRESS;
+
       await tx.ticketStatusHistory.create({
         data: {
           ticketId,
           oldStatus: current.status,
           newStatus: changes.status!,
+          comment: isReopen ? "Ponownie otwarto zgłoszenie" : null,
           changedById: adminId,
         },
       });
