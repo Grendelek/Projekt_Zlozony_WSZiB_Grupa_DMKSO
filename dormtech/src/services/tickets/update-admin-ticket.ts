@@ -15,7 +15,7 @@ export type AdminTicketChanges = {
 
 // MVP: nowa usterka trafia do realizacji,
 // a rozpoczęta realizacja może zostać zakończona albo odrzucona.
-// Statusy końcowe są niemodyfikowalne.
+// Zamknięte zgłoszenie można ponownie otworzyć do realizacji, nie wraca do NEW.
 const allowedTransitions: Record<TicketStatus, readonly TicketStatus[]> = {
   [TicketStatus.NEW]: [TicketStatus.IN_PROGRESS],
   [TicketStatus.IN_PROGRESS]: [TicketStatus.RESOLVED, TicketStatus.REJECTED],

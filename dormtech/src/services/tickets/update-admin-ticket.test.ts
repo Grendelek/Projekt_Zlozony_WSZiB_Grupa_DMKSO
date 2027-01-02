@@ -89,13 +89,59 @@ describe("updateAdminTicket — transakcja i reguły biznesowe", () => {
     expect(mocks.createHistory).not.toHaveBeenCalled();
   });
 
-  it("odrzuca niedozwoloną zmianę RESOLVED -> NEW", async () => {
+  it("ponownie otwiera zgłoszenie RESOLVED do IN_PROGRESS i zapisuje historię", async () => {
+    mocks.findUnique
+      .mockReset()
+      .mockResolvedValueOnce({ ...NEW, status: TicketStatus.RESOLVED })
+      .mockResolvedValue(WORK);
+    const result = await updateAdminTicket("t1", "admin-1", {
+      status: TicketStatus.IN_PROGRESS,
+    });
+    expect(result.status).toBe(TicketStatus.IN_PROGRESS);
+    expect(mocks.updateMany).toHaveBeenCalledWith({
+      where: { id: "t1", status: TicketStatus.RESOLVED },
+      data: { status: TicketStatus.IN_PROGRESS },
+    });
+    expect(mocks.createHistory).toHaveBeenCalledWith({
+      data: {
+        ticketId: "t1",
+        oldStatus: TicketStatus.RESOLVED,
+        newStatus: TicketStatus.IN_PROGRESS,
+        comment: "Ponownie otwarto zgłoszenie",
+        changedById: "admin-1",
+      },
+    });
+  });
+
+  it("ponownie otwiera zgłoszenie REJECTED do IN_PROGRESS i zapisuje historię", async () => {
+    mocks.findUnique
+      .mockReset()
+      .mockResolvedValueOnce({ ...NEW, status: TicketStatus.REJECTED })
+      .mockResolvedValue(WORK);
+    const result = await updateAdminTicket("t1", "admin-1", {
+      status: TicketStatus.IN_PROGRESS,
+    });
+    expect(result.status).toBe(TicketStatus.IN_PROGRESS);
+    expect(mocks.createHistory).toHaveBeenCalledWith({
+      data: {
+        ticketId: "t1",
+        oldStatus: TicketStatus.REJECTED,
+        newStatus: TicketStatus.IN_PROGRESS,
+        comment: "Ponownie otwarto zgłoszenie",
+        changedById: "admin-1",
+      },
+    });
+  });
+
+  it("odrzuca niedozwolone RESOLVED -> NEW", async () => {
     mocks.findUnique
       .mockReset()
       .mockResolvedValue({ ...NEW, status: TicketStatus.RESOLVED });
     await expect(
       updateAdminTicket("t1", "admin-1", { status: TicketStatus.NEW })
     ).rejects.toMatchObject({ httpStatus: 409 });
+    expect(mocks.updateMany).not.toHaveBeenCalled();
+    expect(mocks.createHistory).not.toHaveBeenCalled();
   });
 
   it("zwraca 404, gdy zgłoszenie nie istnieje", async () => {

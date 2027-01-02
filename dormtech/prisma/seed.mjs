@@ -68,6 +68,39 @@ async function main() {
       description: "Kuchnia ogólna na 2. piętrze",
     },
   });
+  await prisma.location.upsert({
+    where: {
+      building_floor_roomOrArea: {
+        building: "DS Beta",
+        floor: 1,
+        roomOrArea: "Pokój 114",
+      },
+    },
+    update: {},
+    create: {
+      building: "DS Beta",
+      floor: 1,
+      roomOrArea: "Pokój 114",
+      description: "Pokój dwuosobowy z łazienką",
+    },
+  });
+
+  await prisma.location.upsert({
+    where: {
+      building_floor_roomOrArea: {
+        building: "DS Beta",
+        floor: 1,
+        roomOrArea: "Kuchnia wspólna 1P",
+      },
+    },
+    update: {},
+    create: {
+      building: "DS Beta",
+      floor: 1,
+      roomOrArea: "Kuchnia wspólna 1P",
+      description: "Kuchnia ogólna na 1. piętrze",
+    },
+  });  
 
   // 3. Przykładowe zgłoszenia usterek + historia statusów
   const existingTickets = await prisma.ticket.count();
