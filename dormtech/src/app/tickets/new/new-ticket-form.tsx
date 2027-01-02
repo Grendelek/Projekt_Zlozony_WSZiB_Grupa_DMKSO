@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -37,6 +37,8 @@ export function NewTicketForm() {
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
+  const [selectedBuilding, setSelectedBuilding] = useState("");
+  const [selectedFloor, setSelectedFloor] = useState("");
   const [locationId, setLocationId] = useState("");
   const [description, setDescription] = useState("");
 
@@ -64,6 +66,49 @@ export function NewTicketForm() {
     fetchLocations();
   }, []);
 
+  // Unikalna lista budynków
+  const buildings = useMemo(() => {
+    return Array.from(new Set(locations.map((l) => l.building))).sort();
+  }, [locations]);
+
+  // Unikalna lista pięter dla wybranego budynku
+  const floors = useMemo(() => {
+    if (!selectedBuilding) return [];
+    return Array.from(
+      new Set(
+        locations
+          .filter((l) => l.building === selectedBuilding)
+          .map((l) => l.floor)
+      )
+    ).sort((a, b) => a - b);
+  }, [locations, selectedBuilding]);
+
+  // Lista pokoi / części wspólnych dla wybranego budynku i piętra
+  const rooms = useMemo(() => {
+    if (!selectedBuilding || selectedFloor === "") return [];
+    const floorNum = Number(selectedFloor);
+    return locations.filter(
+      (l) => l.building === selectedBuilding && l.floor === floorNum
+    );
+  }, [locations, selectedBuilding, selectedFloor]);
+
+  function handleBuildingChange(value: string) {
+    setSelectedBuilding(value);
+    setSelectedFloor("");
+    setLocationId("");
+    if (errors.locationId) {
+      setErrors((prev) => ({ ...prev, locationId: undefined }));
+    }
+  }
+
+  function handleFloorChange(value: string) {
+    setSelectedFloor(value);
+    setLocationId("");
+    if (errors.locationId) {
+      setErrors((prev) => ({ ...prev, locationId: undefined }));
+    }
+  }
+
   function validate(): boolean {
     const nextErrors: FormErrors = {};
 
@@ -74,7 +119,7 @@ export function NewTicketForm() {
       nextErrors.category = "Wybierz kategorię usterki.";
     }
     if (!locationId.trim()) {
-      nextErrors.locationId = "Wybierz lokalizację usterki.";
+      nextErrors.locationId = "Wybierz lokalizację usterki";
     }
     if (!description.trim()) {
       nextErrors.description = "Opis usterki jest wymagany.";
@@ -125,7 +170,7 @@ export function NewTicketForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-6 space-y-5 rounded-lg border border-zinc-700 bg-zinc-900 p-6 shadow-sm"
+      className="mt-6 space-y-5 rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
     >
       {serverError && (
         <div
@@ -140,7 +185,7 @@ export function NewTicketForm() {
       <div>
         <label
           htmlFor="title"
-          className="block text-sm font-medium text-zinc-200"
+          className="block text-sm font-medium text-gray-800"
         >
           Tytuł zgłoszenia <span className="text-red-600">*</span>
         </label>
@@ -154,7 +199,7 @@ export function NewTicketForm() {
               setErrors((prev) => ({ ...prev, title: undefined }));
           }}
           placeholder="np. Cieknący kran w łazience"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         />
         {errors.title && (
           <p className="mt-1 text-xs font-medium text-red-600">
@@ -167,7 +212,7 @@ export function NewTicketForm() {
       <div>
         <label
           htmlFor="category"
-          className="block text-sm font-medium text-zinc-200"
+          className="block text-sm font-medium text-gray-800"
         >
           Kategoria <span className="text-red-600">*</span>
         </label>
@@ -179,7 +224,7 @@ export function NewTicketForm() {
             if (errors.category)
               setErrors((prev) => ({ ...prev, category: undefined }));
           }}
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         >
           <option value="">-- Wybierz kategorię --</option>
           {CATEGORY_OPTIONS.map((opt) => (
@@ -195,44 +240,105 @@ export function NewTicketForm() {
         )}
       </div>
 
-      {/* Lokalizacja (z API /api/locations) */}
-      <div>
-        <label
-          htmlFor="locationId"
-          className="block text-sm font-medium text-zinc-200"
-        >
-          Lokalizacja <span className="text-red-600">*</span>
-        </label>
-        <select
-          id="locationId"
-          value={locationId}
-          disabled={loadingLocations || !!locationsError}
-          onChange={(e) => {
-            setLocationId(e.target.value);
-            if (errors.locationId)
-              setErrors((prev) => ({ ...prev, locationId: undefined }));
-          }}
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:bg-gray-100"
-        >
-          <option value="">
-            {loadingLocations
-              ? "Ładowanie lokalizacji..."
-              : "-- Wybierz lokalizację --"}
-          </option>
-          {locations.map((loc) => (
-            <option key={loc.id} value={loc.id}>
-              Budynek {loc.building}, piętro {loc.floor} – {loc.roomOrArea}
-              {loc.description ? ` (${loc.description})` : ""}
-            </option>
-          ))}
-        </select>
+      {/* Kaskadowa lokalizacja: Budynek -> Piętro -> Pokój / część wspólna */}
+      <div className="space-y-3 rounded-md border border-gray-200 bg-gray-50 p-4">
+        <p className="text-sm font-medium text-gray-800">
+          Lokalizacja usterki <span className="text-red-600">*</span>
+        </p>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          {/* 1. Budynek */}
+          <div>
+            <label
+              htmlFor="building"
+              className="block text-xs font-medium text-gray-700"
+            >
+              Budynek
+            </label>
+            <select
+              id="building"
+              value={selectedBuilding}
+              disabled={loadingLocations || !!locationsError}
+              onChange={(e) => handleBuildingChange(e.target.value)}
+              className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:bg-gray-100 disabled:text-gray-400"
+            >
+              <option value="">
+                {loadingLocations ? "Ładowanie..." : "-- Wybierz budynek --"}
+              </option>
+              {buildings.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* 2. Piętro */}
+          <div>
+            <label
+              htmlFor="floor"
+              className="block text-xs font-medium text-gray-700"
+            >
+              Piętro
+            </label>
+            <select
+              id="floor"
+              value={selectedFloor}
+              disabled={
+                !selectedBuilding || loadingLocations || !!locationsError
+              }
+              onChange={(e) => handleFloorChange(e.target.value)}
+              className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:bg-gray-100 disabled:text-gray-400"
+            >
+              <option value="">-- Wybierz piętro --</option>
+              {floors.map((f) => (
+                <option key={f} value={String(f)}>
+                  Piętro {f}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* 3. Pokój lub część wspólna */}
+          <div>
+            <label
+              htmlFor="locationId"
+              className="block text-xs font-medium text-gray-700"
+            >
+              Pokój / część wspólna
+            </label>
+            <select
+              id="locationId"
+              value={locationId}
+              disabled={
+                !selectedBuilding ||
+                selectedFloor === "" ||
+                loadingLocations ||
+                !!locationsError
+              }
+              onChange={(e) => {
+                setLocationId(e.target.value);
+                if (errors.locationId)
+                  setErrors((prev) => ({ ...prev, locationId: undefined }));
+              }}
+              className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 disabled:bg-gray-100 disabled:text-gray-400"
+            >
+              <option value="">-- Wybierz miejsce --</option>
+              {rooms.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.roomOrArea}
+                  {loc.description ? ` (${loc.description})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         {locationsError && (
-          <p className="mt-1 text-xs font-medium text-red-600">
-            {locationsError}
-          </p>
+          <p className="text-xs font-medium text-red-600">{locationsError}</p>
         )}
         {errors.locationId && (
-          <p className="mt-1 text-xs font-medium text-red-600">
+          <p className="text-xs font-medium text-red-600">
             {errors.locationId}
           </p>
         )}
@@ -242,7 +348,7 @@ export function NewTicketForm() {
       <div>
         <label
           htmlFor="description"
-          className="block text-sm font-medium text-zinc-200"
+          className="block text-sm font-medium text-gray-800"
         >
           Opis usterki <span className="text-red-600">*</span>
         </label>
@@ -256,7 +362,7 @@ export function NewTicketForm() {
               setErrors((prev) => ({ ...prev, description: undefined }));
           }}
           placeholder="Opisz dokładnie problem, np. od kiedy występuje i czego dotyczy..."
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-zinc-100 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
         />
         {errors.description && (
           <p className="mt-1 text-xs font-medium text-red-600">
@@ -269,7 +375,7 @@ export function NewTicketForm() {
       <div className="flex items-center justify-end gap-3 pt-2">
         <Link
           href="/tickets"
-          className="rounded-md border border-zinc-600 bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-100 hover:bg-zinc-800 transition-colors"
+          className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
         >
           Anuluj
         </Link>

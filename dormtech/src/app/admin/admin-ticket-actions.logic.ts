@@ -16,12 +16,13 @@ export const ADMIN_TICKET_STATUS_LABELS: Record<AdminTicketStatus, string> = {
   REJECTED: "Odrzucone",
 };
 
-export const ADMIN_TICKET_PRIORITY_LABELS: Record<AdminTicketPriority, string> = {
-  LOW: "Niski",
-  MEDIUM: "Średni",
-  HIGH: "Wysoki",
-  URGENT: "Pilny",
-};
+export const ADMIN_TICKET_PRIORITY_LABELS: Record<AdminTicketPriority, string> =
+  {
+    LOW: "Niski",
+    MEDIUM: "Średni",
+    HIGH: "Wysoki",
+    URGENT: "Pilny",
+  };
 
 export const ADMIN_TICKET_PRIORITIES: AdminTicketPriority[] = [
   "LOW",
@@ -33,19 +34,19 @@ export const ADMIN_TICKET_PRIORITIES: AdminTicketPriority[] = [
 const ALLOWED_NEXT_STATUSES: Record<AdminTicketStatus, AdminTicketStatus[]> = {
   NEW: ["IN_PROGRESS"],
   IN_PROGRESS: ["RESOLVED", "REJECTED"],
-  RESOLVED: [],
-  REJECTED: [],
+  RESOLVED: ["IN_PROGRESS"],
+  REJECTED: ["IN_PROGRESS"],
 };
 
 export function getAdminTicketStatusOptions(
-  currentStatus: AdminTicketStatus,
+  currentStatus: AdminTicketStatus
 ): AdminTicketStatus[] {
   return [currentStatus, ...ALLOWED_NEXT_STATUSES[currentStatus]];
 }
 
 export function buildAdminTicketPatch(
   current: AdminTicketValues,
-  selected: AdminTicketValues,
+  selected: AdminTicketValues
 ): AdminTicketPatch {
   const patch: AdminTicketPatch = {};
 
